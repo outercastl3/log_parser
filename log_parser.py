@@ -4,6 +4,7 @@ import argparse
 import sys
 import requests
 import json
+import ipaddress
 
 found_ips = {}
 
@@ -56,9 +57,10 @@ def print_output(ips_dict,errortype):
             print(f" IP-Address {key} has been alerted with {errortype} 5 or more times and requires further investigation")
 
 def is_private_ip(ip):
-    private_ranges = ["192.168.", "10.", "172.16.", "127."]
-    return any(ip.startswith(r) for r in private_ranges)
-
+    try:
+        return ipaddress.ip_address(ip).is_private
+    except ValueError:
+        return False
 def api_hook(ip_addr):
     api_url = "https://api.abuseipdb.com/api/v2/check"
     api_key = os.environ.get("ABUSEIPDB_KEY")
